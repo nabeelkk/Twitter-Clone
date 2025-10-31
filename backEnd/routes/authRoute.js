@@ -1,9 +1,15 @@
 import express from 'express'
-import { signup } from '../controllers/authController.js'
+import { signup, login, logout, checkAuth } from '../controllers/authController.js'
+import { protectedRoute } from '../middlewares/protectedRoute.js'
 
 const router = express.Router()
 
-router.get('/signup', signup)
+
+
+router.get('/check', protectedRoute, checkAuth)
+router.post('/signup', signup)
+router.post('/login', login)
+router.post('/logout', logout)
 
 
 
