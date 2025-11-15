@@ -1,6 +1,7 @@
 import express from 'express'
 import authRoute from './routes/authRoute.js'
 import userRoute from './routes/userRoute.js'
+import postRoute from './routes/postRoute.js'
 import dotenv from 'dotenv'
 import { connectDB } from './db/connectDb.js'
 import cookieParser from 'cookie-parser'
@@ -18,8 +19,8 @@ app.use(cookieParser())
 
 
 app.use('/api/auth',authRoute)
-app.use('/users',userRoute)
-
+app.use('/api/users',userRoute)
+app.use('/api/posts',postRoute)
 
 app.listen(port,()=>{
     console.log(`Server running on http://localhost:${port}`)
