@@ -8,7 +8,7 @@ import { connectDB } from './db/connectDb.js'
 import cookieParser from 'cookie-parser'
 
 
-
+//dot env config
 dotenv.config()
 
 const app = express()
