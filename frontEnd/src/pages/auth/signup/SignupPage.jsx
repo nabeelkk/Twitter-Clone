@@ -5,6 +5,8 @@ import XSvg from "../../../components/svgs/X";
 
 import { MdOutlineMail, MdPassword, MdDriveFileRenameOutline } from "react-icons/md";
 import { FaUser } from "react-icons/fa";
+import { useMutation } from "@tanstack/react-query";
+import toast from "react-hot-toast";
 
 const SignUpPage = () => {
   const [formData, setFormData] = useState({
@@ -14,9 +16,36 @@ const SignUpPage = () => {
     password: "",
   });
 
+  const {mutate, isError, isPending, error} = useMutation({
+    mutationFn: async (email, username, fullName, password) => {
+      try {
+        const res = await fetch('api/auth/signup', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({email, username, fullName, password}),
+      });
+
+      const data = await res.json();
+      if(data.error) throw new Error(data.error);
+      return data;
+     } catch (error) {
+        throw error;
+      }
+    },
+    onSuccess: () => {
+        toast.success('Signup successful!');
+    },
+    onError: (error) => {
+        toast.error(error.message);
+    },
+  })
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log(formData);
+    console.log(formData,"form data")
+    mutate(formData)
   };
 
   const handleInputChange = (e) => {
@@ -25,7 +54,7 @@ const SignUpPage = () => {
       [e.target.name]: e.target.value,
     });
   };
-  const isError = false
+
   return (
     
     <div className="max-w-screen-xl mx-auto flex h-screen px-6 lg:px-10">
@@ -93,8 +122,10 @@ const SignUpPage = () => {
             />
           </label>
 
-          <button className="btn btn-primary w-full mt-2 rounded-full">Sign Up</button>
-            {isError && <p className="text-red-500">something went wrong</p>}
+          <button className="btn btn-primary w-full mt-2 rounded-full">{
+            isPending ? 'Loading...' : 'Sign Up'
+            }</button>
+            {isError && <p className="text-red-500">{error.message}</p>}
           <p className="text-center mt-2 text-sm">
             Already have an account?{" "}
             <Link to="/login" className="link link-primary">

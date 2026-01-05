@@ -4,8 +4,8 @@ import { generateTokenCookie } from "../lib/utils/genrateToken.js";
 
 export const signup = async(req,res)=>{
     try {
-        console.log(req.body)
-        const {username,fullname,password,email} = req.body;
+        const {username,fullname,password,email} = req.body.email;
+        console.log(req.body.email)
          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(email)) {
         return res.status(400).json({ error: "Enter valid email" });
@@ -14,10 +14,10 @@ export const signup = async(req,res)=>{
         if (!password || password.length < 6) {
         return res.status(400).json({ error: "Password must be minimum 6 letters" });
         }
-        const existingUser = await User.findOne({username})
-        if(existingUser){
-            return res.status(400).json({error:"Username already taken"})
-        }
+        // const existingUser = await User.findOne({username})
+        // if(existingUser){
+        //     return res.status(400).json({error:"Username already taken"})
+        // }
         const existingEmail = await User.findOne({email})
         if(existingEmail){
             return res.status(400).json({error:"Email already taken"})
@@ -43,6 +43,7 @@ export const signup = async(req,res)=>{
         }else{
             res.status(400).json({error:"Invalid user data"})
         }
+        res.status(201).json({message:'Signup Successfull'})
 
     } catch (error) {
         console.log("signup side",error.message)
@@ -52,8 +53,8 @@ export const signup = async(req,res)=>{
 
 export const login = async (req,res)=>{
     try {
-        const {email, password} = req.body
-
+        const {email, password} = req.body.email
+        console.log(req.body)
         const user = await User.findOne({email})
         const verifyPassWord = await bcrypt.compare(password,user?.password || "")
 
@@ -91,7 +92,7 @@ export const logout = (req,res)=>{
     }
 }
 
-export const checkAuth =async (req,res)=>{
+export const    checkAuth =async (req,res)=>{  
     try {
         const user = await User.findById(req.user._id).select('-password')
         res.status(200).json({user})
